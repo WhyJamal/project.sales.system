@@ -19,6 +19,9 @@ class ProductReviewAdmin(admin.ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(TranslationAdmin):
     inlines = [SoftwareVersionInline]
+    # the order of the products on the site: change the numbers right in the list and press "Save"
+    list_display = ("title", "display_order", "is_active")
+    list_editable = ("display_order", "is_active")
 
 
 @admin.register(SoftwareVersion)

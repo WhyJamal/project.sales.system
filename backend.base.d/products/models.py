@@ -8,6 +8,11 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     icon = models.ImageField(upload_to='images/', blank=True, null=True)
     is_active = models.BooleanField(default=True)
+    # Display order on the site: smaller comes first. Use 10, 20, 30... so a product can be slipped in between.
+    display_order = models.PositiveIntegerField(
+        default=1000, db_index=True,
+        help_text="Display order on the site: smaller comes first. Use 10, 20, 30... so a product can be slipped in between.",
+    )
 
     badge = models.CharField(max_length=50, blank=True, null=True)
     tags = models.JSONField(blank=True, null=True)  
@@ -31,6 +36,9 @@ class Product(models.Model):
         max_digits=10, decimal_places=2, default=0,
         help_text="Limitdan (included_users) tashqari har bir qo'shimcha foydalanuvchi uchun oylik narx"
     )
+
+    class Meta:
+        ordering = ['display_order', 'id']
 
     def __str__(self):
         return self.title
