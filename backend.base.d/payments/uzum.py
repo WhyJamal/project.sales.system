@@ -65,10 +65,8 @@ def _tiyin(amount) -> int:
 
 
 def _data(pending) -> dict:
-    return {
-        'account': {'value': str(pending.id)},
-        'fio': {'value': pending.organization.name},
-    }
+    # `account` is not returned: it would equal the order_id Uzum sent us (per Uzum request)
+    return {'fio': {'value': pending.organization.name}}
 
 
 def _authorized(request) -> bool:
@@ -177,7 +175,7 @@ def _create(body, service_id):
 
     return {
         'serviceId': service_id, 'transId': trans_id, 'status': 'CREATED',
-        'transTime': _ms(tx.created_at), 'data': _data(pending), 'amount': tx.amount,
+        'transTime': _ms(tx.created_at), 'amount': tx.amount,
     }
 
 
@@ -219,7 +217,7 @@ def _confirm(body, service_id):
 
     return {
         'serviceId': service_id, 'transId': trans_id, 'status': 'CONFIRMED',
-        'confirmTime': _ms(tx.confirmed_at), 'data': _data(pending), 'amount': tx.amount,
+        'confirmTime': _ms(tx.confirmed_at), 'amount': tx.amount,
     }
 
 
@@ -248,7 +246,7 @@ def _reverse(body, service_id):
 
     return {
         'serviceId': service_id, 'transId': trans_id, 'status': 'REVERSED',
-        'reverseTime': _ms(tx.reversed_at), 'data': _data(pending), 'amount': tx.amount,
+        'reverseTime': _ms(tx.reversed_at), 'amount': tx.amount,
     }
 
 
