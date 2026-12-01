@@ -68,3 +68,12 @@ class InvoiceTopUpAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
+from .models import UzumTransaction  # noqa: E402
+
+
+@admin.register(UzumTransaction)
+class UzumTransactionAdmin(admin.ModelAdmin):
+    list_display = ('trans_id', 'pending', 'amount', 'status', 'payment_source', 'created_at', 'confirmed_at')
+    list_filter = ('status',)
+    search_fields = ('trans_id', 'phone', 'pending__id')
+    readonly_fields = [f.name for f in UzumTransaction._meta.fields]

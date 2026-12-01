@@ -122,3 +122,38 @@ class InvoiceEvent(models.Model):
     def __str__(self):
         return f"#{self.invoice_id}: {self.from_status or '-'} -> {self.to_status} ({self.actor})"
 
+
+class UzumTransaction(models.Model):
+    """One Uzum Bank Merchant API transaction (webhooks /create -> /confirm | /reverse). Amount is in tiyin."""
+
+    STATUS_CREATED = 'created'
+    STATUS_CONFIRMED = 'confirmed'
+    STATUS_REVERSED = 'reversed'
+    STATUS_FAILED = 'failed'  # not confirmed within 30 minutes
+    STATUS_CHOICES = (
+        (STATUS_CREATED, 'Created'),
+        (STATUS_CONFIRMED, 'Confirmed'),
+        (STATUS_REVERSED, 'Reversed'),
+        (STATUS_FAILED, 'Failed'),
+    )
+
+    trans_id = models.CharField(max_length=64, unique=True)  # Uzum transId (uuid)
+    service_id = models.BigIntegerField()
+    pending = models.ForeignKey(PendingPayment, on_delete=models.PROTECT, related_name='uzum_transactions')
+    amount = models.BigIntegerField()  # tiyin
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_CREATED, db_index=True)
+    payment_source = models.CharField(max_length=40, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Uzum Transaction'
+        verbose_name_plural = 'Uzum Transactions'
+
+    def __str__(self):
+        return f"UzumTx {self.trans_id} | {self.amount / 100:.2f} UZS | {self.status}"

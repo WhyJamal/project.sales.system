@@ -222,6 +222,14 @@ CONTACT_EMAIL = config("CONTACT_EMAIL")
 CLICK_SERVICE_ID = config('CLICK_SERVICE_ID', cast=int)
 CLICK_SECRET_KEY = config('CLICK_SECRET_KEY')
 
+# Uzum Bank Merchant API (Uzum calls our /api/payments/uzum/webhook/{check,create,confirm,reverse,status})
+UZUM_SERVICE_ID = config('UZUM_SERVICE_ID', default=0, cast=int)
+UZUM_LOGIN = config('UZUM_LOGIN', default='')
+UZUM_PASSWORD = config('UZUM_PASSWORD', default='')
+# which key in the webhook `params` holds our payment number (PendingPayment id); first one present wins
+UZUM_ACCOUNT_KEYS = ('order_id', 'account', 'user_id', 'orderId')
+UZUM_TRANSACTION_TTL_MINUTES = 30
+
 JAZZMIN_SETTINGS = {
     "site_title": "aAdmin",
     "site_header": "aAdmin",
