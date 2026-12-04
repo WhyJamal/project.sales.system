@@ -79,6 +79,22 @@ def create_payment(request):
     })
 
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def payment_status(request, pk):
+    """Polled by the top-up modal: has this wallet top-up been paid (Uzum Bank or Click)?"""
+    pending = PendingPayment.objects.filter(
+        pk=pk, wallet_topup=True, organization=request.user.organization
+    ).first()
+    if pending is None:
+        return Response({"error": "not found"}, status=404)
+    paid = (
+        pending.uzum_transactions.filter(status='confirmed').exists()
+        or ClickTransaction.objects.filter(merchant_trans_id=str(pending.id), status='completed').exists()
+    )
+    return Response({"paid": paid})
+
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def renew_from_wallet(request):
